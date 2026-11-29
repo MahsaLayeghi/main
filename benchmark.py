@@ -29,9 +29,26 @@ def bench_cpu(model, batch_size, n_warmup, n_repeats):
     Every forward pass must be inside torch.no_grad() (this is inference).
     """
     # TODO: implement
-    raise NotImplementedError("implement bench_cpu()")
+    #raise NotImplementedError("implement bench_cpu()")
+
+    times_ms = []
+    x = torch.randn(batch_size, 512)
+
+    with torch.no_grad():
+        for _ in range(n_warmup)
+            model(x)
+
+        for _ in range(n_repeats)
+            start = time.perf_counter()
+            model(x)
+            end = time.perf_counter()
+
+            times_ms.append((end - start) * 1000)
+
+    return sum(times_ms) / len(times_ms)
 
 
+@no_grad #this applies to the whole function
 def bench_cuda(model, batch_size, n_warmup, n_repeats):
     """Return the MEAN forward-pass latency in ms on CUDA.
 
@@ -48,7 +65,23 @@ def bench_cuda(model, batch_size, n_warmup, n_repeats):
       - Everything runs inside torch.no_grad()
     """
     # TODO: implement
-    raise NotImplementedError("implement bench_cuda()")
+    # raise NotImplementedError("implement bench_cuda()")
+
+    x = torch.randn(batch_size, 512, device = 'cuda')
+
+    for _ in range(n_warmup)
+        model(x)
+
+    total_seconds = 0.0
+    for _ in range(n_repeats)
+        torch.cuda.synchronize()
+        start = time.perf_counter()
+        model(x)
+        torch.cuda.synchronize()
+        end = time.perf_counter()
+        total_seconds += end - start
+
+    return (total_seconds / n_repeats) * 1000
 
 
 def throughput_samples_per_second(mean_ms: float, batch_size: int) -> float:
